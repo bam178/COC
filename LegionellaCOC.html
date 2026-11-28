@@ -660,9 +660,6 @@ function addSample() {
             <option value="swab">Swab</option>
           </select>
         </label>
-        <label>TIME COLLECTED
-          <input type="text" id="time-${id}" placeholder="e.g. 9:15 AM" maxlength="10">
-        </label>
       </div>
     </div>`;
   document.getElementById('sample-table').appendChild(div);
@@ -692,7 +689,6 @@ function getSamples() {
       temp: (document.getElementById(`temp-${id}`)?.value || '').trim(),
       dis: (document.getElementById(`dis-${id}`)?.value || '').trim(),
       type: document.getElementById(`type-${id}`)?.value || '1L',
-      time: (document.getElementById(`time-${id}`)?.value || '').trim(),
     };
   });
 }
@@ -835,7 +831,6 @@ async function generateCOC() {
     const tempFields = ['Temp_8','Temp_7','Temp_6','Temp_5','Temp_4','Temp_3','Temp_2','Temp_1','Temp_0',undefined];
     const disFields  = ['Chlorine_9','Chlorine_8','Chlorine_7','Chlorine_6','Chlorine_5','Chlorine_4','Chlorine_3','Chlorine_2','Chlorine_1',undefined];
     const dateFields = ['Sample Date_9','Sample Date_8','Sample Date_7','Sample Date_6','Sample Date_5','Sample Date_4','Sample Date_3','Sample Date_2','Sample Date_1',undefined];
-    const timeFields = ['Collected_2','Collected_3','Collected_4','Collected_5','Collected_6','Collected_7','Collected_8','Collected_9','Collected_10',undefined];
 
     // ISO, 10-day check boxes per row: 10-day TAT_8, _9, _10 for rows 1,2,3...
     const isoFields  = ['10-day TAT_8','10-day TAT_9','10-day TAT_10','10-day TAT_1','10-day TAT_2','10-day TAT_3','10-day TAT_4','10-day TAT_5','10-day TAT_6',undefined];
@@ -855,7 +850,6 @@ async function generateCOC() {
       if (tempFields[i]) setField(tempFields[i], row.temp);
       if (disFields[i] && disinfectant !== 'none') setField(disFields[i], row.dis);
       if (dateFields[i]) setField(dateFields[i], sDateShort);
-      if (timeFields[i]) setField(timeFields[i], row.time);
 
       // Analysis method checks
       if (isoFields[i]) setCheck(isoFields[i], methods.iso);
@@ -911,10 +905,10 @@ function downloadSummary(facilityName, siteDesc, displayDate, poNum, rows, speci
   txt += `PO:          ${poNum}\n`;
   txt += `Method:      ${Object.entries(methods).filter(([,v])=>v).map(([k])=>k.toUpperCase()).join(', ')}\n`;
   txt += `Test Type:   ${isRoutine?'Routine':'Case Investigation'}\n\n`;
-  txt += `#  Location                           Temp(F)  ${disCol}  Time       Type\n`;
+  txt += `#  Location                           Temp(F)  ${disCol}  Type\n`;
   txt += `─`.repeat(80) + '\n';
   rows.forEach(r => {
-    txt += `${String(r.num).padStart(2)}  ${(r.loc||'').padEnd(36)} ${(r.temp||'').padStart(7)}  ${(r.dis||'').padStart(10)}  ${(r.time||'').padEnd(10)} ${r.type}\n`;
+    txt += `${String(r.num).padStart(2)}  ${(r.loc||'').padEnd(36)} ${(r.temp||'').padStart(7)}  ${(r.dis||'').padStart(10)}  ${r.type}\n`;
   });
   if (special) txt += `\nSpecial Instructions: ${special}\n`;
   const blob = new Blob([txt], { type: 'text/plain' });
